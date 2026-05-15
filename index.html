@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Garrison's Footwear | Only But A Foot Soldier</title>
+    <!-- Google Fonts & Font Awesome (elegant serif + modern sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Three.js core -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a1a;
+            color: #eceef5;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Canvas 3D live background — classy, shimmering abstract field */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: block;
+        }
+
+        /* Soft luxury gradient overlay */
+        .overlay-luxury {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 40% 30%, rgba(10,10,26,0.4), rgba(2,2,12,0.75));
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 2rem 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Navigation — refined & elegant */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1rem 0 1.8rem;
+            border-bottom: 1px solid rgba(210, 180, 140, 0.3);
+            margin-bottom: 2rem;
+        }
+        .logo h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #F9F6EE, #D4AF7A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo span {
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: #D4AF7A;
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #e8e2d4;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+        .nav-links a:hover {
+            color: #E4C088;
+        }
+
+        /* Mobile toggle button (hidden on desktop) */
+        .menu-toggle {
+            display: none;
+            background: rgba(212, 175, 122, 0.15);
+            border: 1px solid rgba(212, 175, 122, 0.5);
+            color: #E4C088;
+            font-size: 1.6rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+        .menu-toggle:hover {
+            background: rgba(212, 175, 122, 0.3);
+            color: #fff0db;
+        }
+
+        /* Side Drawer (pop out from right) - hidden by default */
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 280px;
+            max-width: 85%;
+            height: 100vh;
+            background: rgba(8, 8, 20, 0.96);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            transition: right 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.6);
+            border-left: 1px solid rgba(212, 175, 122, 0.4);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .side-drawer.open {
+            right: 0;
+        }
+        .drawer-header {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 2rem;
+        }
+        .close-drawer {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: #D4AF7A;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .close-drawer:hover {
+            color: #f5e2b0;
+            transform: rotate(90deg);
+        }
+        .drawer-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            list-style: none;
+        }
+        .drawer-nav li a {
+            text-decoration: none;
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: #f0ede8;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(212, 175, 122, 0.3);
+            display: inline-block;
+            padding-bottom: 0.3rem;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .drawer-nav li a:hover {
+            color: #E4C088;
+            border-bottom-color: #E4C088;
+            transform: translateX(6px);
+        }
+        .drawer-footer {
+            margin-top: auto;
+            padding-top: 2rem;
+            font-size: 0.7rem;
+            color: #aaaac2;
+            text-align: center;
+        }
+
+        /* overlay when drawer is open */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(3px);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.25s;
+        }
+        .drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Hero section — elegant feminine but classy unisex */
+        
+        /* Hero section — elegant feminine but classy unisex */
+        .hero {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2.5rem 0 4rem;
+            gap: 2rem;
+        }
+        .hero-content {
+            flex: 1;
+        }
+        .hero-tag {
+            font-family: 'Inter', sans-serif;
+            background: rgba(212, 175, 122, 0.12);
+            display: inline-block;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #E4C088;
+            border-left: 2px solid #D4AF7A;
+            margin-bottom: 1.2rem;
+        }
+        .hero-content h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.6rem;
+            font-weight: 600;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+        .hero-content h2 .accent {
+            color: #D4AF7A;
+            font-style: italic;
+        }
+        .hero-content p {
+            font-size: 1rem;
+            color: #cdd0dc;
+            max-width: 500px;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            font-weight: 300;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: #D4AF7A;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #0a0a1a;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:hover {
+            background: #e6c394;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 122, 0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #D4AF7A;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #f0ede8;
+            text-decoration: none;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .btn-outline:hover {
+            background: rgba(212, 175, 122, 0.1);
+            border-color: #E4C088;
+        }
+        .hero-stats {
+            flex: 1;
+            display: flex;
+            justify-content: space-around;
+            background: rgba(20, 18, 32, 0.45);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 1.8rem 1rem;
+            border: 1px solid rgba(212, 175, 122, 0.25);
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #E4C088;
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 400;
+        }
+
+        /* Section titles */
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin: 3rem 0 1.8rem 0;
+            position: relative;
+            display: inline-block;
+            border-left: 4px solid #D4AF7A;
+            padding-left: 1rem;
+        }
+
+        /* --- CAROUSEL (HORIZONTAL SLIDER) --- */
+        .carousel-container {
+            margin: 2rem 0 2.5rem 0;
+            width: 100%;
+            background: rgba(12, 12, 28, 0.4);
+            backdrop-filter: blur(6px);
+            border-radius: 32px;
+            padding: 1.2rem;
+            border: 1px solid rgba(212, 175, 122, 0.25);
+        }
+        .carousel-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #E4C088;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .carousel-title i {
+            font-size: 1.2rem;
+        }
+        .slider-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 28px;
+        }
+        .slider-track {
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            will-change: transform;
+        }
+        .slide-card {
+            flex: 0 0 100%;
+            padding: 0 6px;
+            box-sizing: border-box;
+        }
+        .slide-card img {
+            width: 100%;
+            height: 340px;
+            object-fit: cover;
+            border-radius: 28px;
+            display: block;
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.5);
+            border: 1px solid rgba(212, 175, 122, 0.4);
+            transition: all 0.3s ease;
+        }
+        /* Navigation arrows & dots */
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-top: 1.4rem;
+        }
+        .carousel-btn {
+            background: rgba(212, 175, 122, 0.2);
+            border: 1px solid #D4AF7A;
+            color: #E4C088;
+            font-size: 1.4rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+        .carousel-btn:hover {
+            background: #D4AF7A;
+            color: #0a0a1a;
+            transform: scale(1.05);
+        }
+        .dots {
+            display: flex;
+            gap: 12px;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            background-color: rgba(212, 175, 122, 0.4);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .dot.active {
+            background-color: #E4C088;
+            transform: scale(1.2);
+            box-shadow: 0 0 8px #d4af7a;
+        }
+
+        /* Projects Grid - responsive, images fit well */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+        .project-card {
+            background: rgba(18, 18, 32, 0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 1.8rem;
+            border: 1px solid rgba(212, 175, 122, 0.25);
+            transition: all 0.25s ease;
+            text-align: center;
+        }
+        .project-card:hover {
+            transform: translateY(-5px);
+            border-color: #D4AF7A;
+            background: rgba(28, 26, 45, 0.8);
+            box-shadow: 0 20px 30px -8px rgba(0,0,0,0.5);
+        }
+        .project-card img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 24px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease;
+        }
+        .project-card:hover img {
+            transform: scale(1.01);
+        }
+        .project-icon {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            color: #D4AF7A;
+        }
+        .project-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .project-card p {
+            color: #b9bdd0;
+            margin-bottom: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        /* About & certifications refined */
+        .about-cert-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .about-card, .cert-card {
+            flex: 1;
+            background: rgba(12, 12, 24, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 2rem;
+            border: 1px solid rgba(212, 175, 122, 0.2);
+        }
+        .about-card h3, .cert-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.7rem;
+            margin-bottom: 1rem;
+        }
+        .about-card p {
+            text-align:justify;
+            /* font-family: 'Cormorant Garamond', serif; */
+            /* font-size: 1.7rem;
+            margin-bottom: 1rem; */
+        }
+        .cert-item {
+            display: flex;
+            /* font-family: 'Segoe UI'; */
+            align-items: center;
+            gap: 0.8rem;
+            margin: 1rem 0;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,240,0.05);
+        }
+
+        /* Tech / Materials — classy icons */
+        .tech-highlight {
+            margin: 2rem 0;
+            background: rgba(0,0,0,0.3);
+            border-radius: 30px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(212,175,122,0.2);
+        }
+        .tech-icons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .tech-icons span {
+            font-weight: 500;
+            background: #17172a;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Contact — refined & inviting */
+        .contact-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 3rem 0;
+            background: rgba(12, 12, 24, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 2rem;
+            border: 1px solid rgba(212, 175, 122, 0.3);
+        }
+        .contact-info, .contact-form {
+            flex: 1;
+        }
+        /* .contact-info .moto {
+            font-family: 'Segoe UI';
+            
+        } */
+        .contact-info h3, .contact-form h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .social-links a {
+            background: #20202e;
+            width: 42px;
+            height: 42px;
+            border-radius: 30px;
+            text-decoration:none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: 0.2s;
+            /* color: #e2dcd0; */
+        }
+        .social-links a:hover {
+            background: #D4AF7A;
+            color: #0a0a1a;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: #10101c;
+            border: 1px solid #2c2c3e;
+            border-radius: 24px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+        input:focus, textarea:focus {
+            border-color: #D4AF7A;
+        }
+        button[type="submit"] {
+            background: #D4AF7A;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #0e0e1c;
+            cursor: pointer;
+            width: 100%;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(212, 175, 122, 0.2);
+            font-size: 0.75rem;
+            color: #9a9ab0;
+        }
+        
+        /* ----- FULLY RESPONSIVE MEDIA QUERIES for all screens (mobile-first enhancements) ----- */
+        /* Large screens up to 1024px fine-tuning */
+        @media (max-width: 1024px) {
+            .hero-content h2 { font-size: 3rem; }
+            .container { padding: 1.5rem 1.8rem 3rem; }
+           
+        }
+
+        /* Tablets and small laptops */
+        @media (max-width: 768px) { 
+            .container { padding: 1rem 1.2rem 2.5rem; }
+            .hero { flex-direction: column; text-align: left; }
+            .hero-content h2 { font-size: 2.5rem;  }
+            .hero-content p { margin-left: auto;  margin-right: auto; font-size: 0.9rem; }
+            .hero-stats { width: 100%; margin-top: 0.5rem; }
+            .section-title { font-size: 1.9rem; }
+            .about-cert-flex { flex-direction: column; }
+            .contact-section { flex-direction: column; }
+            .nav-links { display: none; }
+            .menu-toggle { display: block; }
+            .stat-number { font-size: 1.8rem; }
+            .tech-icons { gap: 1rem; }
+            /* carousel image height refined for tablets */
+            .slide-card img { height: 280px; }
+            .projects-grid { gap: 1.2rem; }
+            .project-card { padding: 1.2rem; }
+        }
+        
+        /* Mobile screens (<= 480px) — perfect image fit, spacing crisp */
+        @media (max-width: 480px) {
+            .container { padding: 0.8rem 1rem 2rem; }
+            .hero-content h2 { font-size: 2.1rem; line-height: 1.3; }
+            /* .hero-tag { font-size: 0.7rem; margin-left: -40%; } */
+            .btn-primary, .btn-outline { padding: 0.7rem 1.2rem; font-size: 0.80rem; }
+            /* .social-links a {font-size: 1.5rem;} */
+            .btn-primary, .btn-outline { width:11rem; text-align:center; }
+            .btn-group { display:flex; flex-direction:column; }
+            .hero-stats { padding: 1rem 0.4rem; }
+            .stat-number { font-size: 1.4rem; }
+            .stat-label { font-size: 0.6rem; }
+            .section-title { font-size: 1.7rem; margin: 1.8rem 0 1rem; }
+            .project-card { padding: 1rem; border-radius: 22px; }
+            .project-card img { border-radius: 18px; aspect-ratio: 1 / 0.9; object-fit: cover; }
+            .about-card, .cert-card { padding: 1.4rem; }
+            .cert-item { font-size: 0.9rem; }
+            .carousel-container { padding: 0.7rem; }
+            .slide-card img { height: 220px; border-radius: 20px; }
+            .carousel-btn { width: 36px; height: 36px; font-size: 1rem; }
+            .dot { width: 8px; height: 8px; }
+            .tech-icons span { padding: 0.3rem 0.8rem; font-size: 0.7rem; }
+            .contact-section { padding: 1.2rem; }
+            .contact-info h3, .contact-form h3 { font-size: 1.4rem; }
+            input, textarea { padding: 0.7rem 0.9rem; font-size: 0.85rem; }
+            footer { margin-top: 2rem; font-size: 0.65rem; }
+            .logo h1 { font-size: 1.6rem; }
+            .logo span p { font-size: 0.6rem; }
+        }
+        
+        /* Extra small devices (<= 360px) */
+        @media (max-width: 360px) {
+            .slide-card img { height: 190px; }
+            .hero-content h2 { font-size: 1.7rem; }
+            .btn-group { justify-content: center; width: 100%; }
+            .project-card img { aspect-ratio: 1 / 0.85; }
+            .tech-icons { gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+        }
+        
+        /* Handling landscape orientation on mobile */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .hero { flex-direction: row; gap: 1rem; }
+            .hero-content h2 { font-size: 1.9rem; }
+            .slide-card img { height: 200px; }
+            .projects-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        /* ensure all images inside project cards are fully fluid and maintain ratio even on large screens */
+        .project-card img {
+            width: 100%;
+            height: auto;
+            max-height: 280px;
+            object-fit: cover;
+        }
+        @media (max-width: 640px) {
+            .project-card img {
+                max-height: 220px;
+            }
+        }
+        
+        /* Smooth scroll offset for anchor links */
+        html {
+            scroll-padding-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="overlay-luxury"></div>
+
+    <div class="container">
+        <nav>
+            <div class="logo">
+                <h1>GARRISON'S <span><p>ARTISAN FOOTWEAR <i class="fas fa-slippers"></i></p></span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">HOME</a></li>
+                <li><a href="#about">ABOUT</a></li>
+                <li><a href="#projects">COLLECTION</a></li>
+                <li><a href="#contact"> CONTACT</a></li>
+            </ul>
+            <div class="menu-toggle" id="menuToggleBtn">
+                <i class="fas fa-bars"></i>
+            </div>
+        </nav>
+
+        <!-- Side Drawer Navigation -->
+        <div class="side-drawer" id="sideDrawer">
+            <div class="drawer-header">
+                <button class="close-drawer" id="closeDrawerBtn"><i class="fas fa-times"></i></button>
+            </div>
+            <ul class="drawer-nav">
+                <li><a href="#home" class="drawer-link">HOME</a></li>
+                <li><a href="#about" class="drawer-link">ABOUT</a></li>
+                <li><a href="#projects" class="drawer-link">COLLECTION</a></li>
+                <li><a href="#contact" class="drawer-link">CONTACT</a></li>
+            </ul>
+            <div class="drawer-footer">
+                <i class="fas fa-crown"></i> GARRISON EST. 1926
+            </div>
+        </div>
+        <div class="drawer-overlay" id="drawerOverlay"></div>
+
+        <!-- Hero section -->
+        <div id="home">
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="hero-tag"><i class="fas fa-feather-alt"></i> ONLY BUT A FOOT SOLDIER</div>
+                    <h2>Sculpted for the <span class="accent">discerning stride</span><br>where leather meets<br> legacy</h2>
+                    <p style="font-family: 'Segoe UI'; ">Italian craftsmanship fused with futuristic resilience. Each pair tells a story of Heritage, Precision, and quiet Confidence.</p>
+                    <div class="btn-group">
+                        <a href="#" id="copyEmailBtn" class="btn-primary"><i class="fas fa-envelope"></i> COPY EMAIL</a></a>
+                        <a href="#contact" class="btn-outline">BOOK APPOINTMENT</a>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item"><div class="stat-number">1926</div><div class="stat-label">HERITAGE</div></div>
+                    <div class="stat-item"><div class="stat-number">35+</div><div class="stat-label">AWARDS</div></div>
+                    <div class="stat-item"><div class="stat-number">24K</div><div class="stat-label">EXCLUSIVE CLIENTS</div></div>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- About + Certificates WITH HORIZONTAL IMAGE CAROUSEL -->
+        <div id="about">
+            <h2 class="section-title">The Garrison Atelier</h2>
+            <div class="carousel-container">
+                <div class="carousel-title">
+                    <i class="fas fa-camera-retro"></i> Gallery — 
+                </div>
+                <div class="slider-wrapper">
+                    <div class="slider-track" id="sliderTrack">
+                        <div class="slide-card"><a href="Maka_C.jpg"><img src="Maka_C.jpg" alt="Artisan at work | Garrison workshop" loading="lazy"></a></div>
+                        <div class="slide-card"><a href="1224210.jpg"><img src="1224210.jpg" alt="Premium leather selection | Italian hides" loading="lazy"></a></div>
+                        <div class="slide-card"><a href="Kapu.jpg"><img src="Kapu.jpg" alt="Signature patina finish" loading="lazy"></a></div>
+                        <div class="slide-card"><a href="boot.jpg"><img src="boot.jpg" alt="Garrison signature boot" loading="lazy"></a></div>
+                    </div>
+                </div>
+                <div class="carousel-controls">
+                    <button class="carousel-btn" id="prevSlideBtn"><i class="fas fa-chevron-left"></i></button>
+                    <div class="dots" id="dotsContainer"></div>
+                    <button class="carousel-btn" id="nextSlideBtn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="about-cert-flex">
+                <div class="about-card">
+                    <h3><i class="fas fa-chair"></i> ABOUT</h3>
+                    <p style="line-height: 1.6;">Hello, I'm <strong>Ojobo Caleb,</strong> a creative director & third-generation shoemaker. 
+                        Garrison's global ventures is a social enterprise that fuses craftsmanship, education and innovation. We produce high-quality, culturally inspired
+                    footwear while offering vocational training programs in shoemaking and manufacturing science. Our dual model-production and empowerment-creates a sustainable ecosystem of creator, innovators and entrepreneurs. </p>
+                    <!-- <div style="margin-top: 1.2rem;"><a href="#" class="btn-outline" style="padding: 0.4rem 1rem; font-size:0.7rem;"><i class="fas fa-scroll"></i> MANIFESTO</a></div> -->
+                </div>
+                <div class="cert-card" >
+                    <h3><i class="fas fa-medal"></i> Our Services </h3>
+                    <div class="cert-item" style=" opacity:0.7;"><i class="fas fa-gem" style="color:#D4AF7A"></i> Production And Sales Of Footwears</div>
+                    <div class="cert-item" style=" opacity:0.7;"><i class="fas fa-leaf"></i> Custom Made Footwears</div>
+                    <div class="cert-item" style=" opacity:0.7;"><i class="fas fa-tint"></i> Consultations On Shoe Affairs</div>
+                    <div class="cert-item" style=" opacity:0.7;"><i class="fas fa-ruler-combined"></i> Apprenticeship Programme</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects: Haute Footwear Collection images fully responsive -->
+        <div id="projects">
+            <h2 class="section-title">COLLECTION</h2>
+            <div class="projects-grid">
+                <div class="project-card"><a href="1224210.jpg"><img src="1224210.jpg" alt="Handcrafted loafer" loading="lazy"></a></div>
+                <div class="project-card"><a href="1224211.jpg"><img src="1224211.jpg" alt="Bespoke oxford" loading="lazy"></a></div>
+                <div class="project-card"><a href="1224218.jpg"><img src="1224218.jpg" alt="Signature boot" loading="lazy"></a></div>
+                <div class="project-card"><a href="1224215.jpg"><img src="1224215.jpg" alt="Limited edition sneaker" loading="lazy"></a></div>
+            </div>
+        </div>
+
+        <!-- Materials & tech stack -->
+        <div class="tech-highlight">
+            <h3 style="font-weight: 500; font-family: 'Cormorant Garamond', serif; font-size: 1.5rem;"><i class="fas fa-gem"></i> Materials & Mastery</h3>
+            <div class="tech-icons">
+                <span><i class="fas fa-tshirt"></i> Tuscan Calfskin</span>
+                <span><i class="fas fa-water"></i> Shell Cordovan</span>
+                <span><i class="fas fa-layer-group"></i> Natural Rubber</span>
+                <span><i class="fas fa-tree"></i> Oak Bark Tanned</span>
+                <span><i class="fas fa-bezier-curve"></i> 3D Digital Lasting</span>
+            </div>
+        </div>
+
+        <!-- Contact section -->
+        <div id="contact">
+            <h2 class="section-title">Private Inquiry</h2>
+            <div class="contact-section">
+                <div class="contact-info">
+                    <h3>Get In Touch</h3>
+                    <p style="font-size:1rem; opacity:0.7;">For bespoke orders, collaborations or personal fittings. Our concierge responds within 12 hours.</p>
+                    <div class="social-links">
+                        <a href="https://wa.me/+2348163877030"><i style="color:green;" class="fab fa-whatsapp"></i></a>
+                        <a href="https://www.instagram.com/garrisonsglobal?igsh=ZHk2M2ZkNDVjaTh1"><i style="color:pink; " class="fab fa-instagram"></i></a>
+                        <a href="https://www.facebook.com/share/1BSqZwkU6P/"><i style="color:blue;" class="fab fa-facebook"></i></a>
+                        <a href="https://www.tiktok.com/@garrisonsglobal?_r=1&_t=ZS-96GWVWrZhIF"><i style="color:white;" class="fab fa-tiktok"></i></a>
+                    </div>
+                    <div style="margin-top: 1.2rem;">
+                        <p style="opacity:0.7;"><i class="fas fa-envelope"></i> garrisonsglobal@gmail.com</p>
+                        <p style="opacity:0.7;"><i class="fas fa-map-pin"></i> GRA · Enugu · Nigeria</p>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h3>CONTACT ME</h3>
+                    <form id="directEmailForm">
+                        <div style="margin-bottom:1rem"><input type="text" placeholder="Full Name" id="name" name="name" required></div>
+                        <div style="margin-bottom:1rem"><input type="email" placeholder="Email Address" id="email" name="email" required></div>
+                        <div style="margin-bottom:1rem"><textarea id="message" name="message" rows="4" placeholder="Your message — inquiries, sizing requests or collaborations" required></textarea></div>
+                        <button type="submit" id="submitBtn"><i class="fas fa-feather"></i> Send Message</button>
+                        <p style="font-size:0.75rem; margin-top:1rem; text-align:center; opacity:0.7;"><i class="fas fa-lock"></i> Your message will be sent directly via email client.</p>
+      
+                    </form>
+
+           
+                </div>
+            </div>
+        </div>
+        <footer><p>© 2026 GARRISON — FOOT SOLDIER. ALL RIGHTS RESERVED.</p></footer>
+    </div>
+
+    <!-- Three.js script (kept intact) -->
+    <script type="module">
+        import * as THREE from 'three';
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050510);
+        scene.fog = new THREE.FogExp2(0x050510, 0.006);
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 1.2, 13);
+        camera.lookAt(0, 0, 0);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        const ambient = new THREE.AmbientLight(0x332a44);
+        scene.add(ambient);
+        const mainLight = new THREE.DirectionalLight(0xffe6c7, 1.2);
+        mainLight.position.set(2, 5, 3);
+        scene.add(mainLight);
+        const warmFill = new THREE.PointLight(0xd4af7a, 0.65);
+        warmFill.position.set(1, 2, 4);
+        scene.add(warmFill);
+        const backGlow = new THREE.PointLight(0xb38f5a, 0.5);
+        backGlow.position.set(-1, 1.5, -5);
+        scene.add(backGlow);
+        const knotGeo = new THREE.TorusKnotGeometry(1.0, 0.22, 180, 32, 3, 4);
+        const knotMat = new THREE.MeshStandardMaterial({ color: 0xe5c28e, emissive: 0x442600, roughness: 0.25, metalness: 0.85 });
+        const elegantKnot = new THREE.Mesh(knotGeo, knotMat);
+        scene.add(elegantKnot);
+        const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.05, 128, 300), new THREE.MeshStandardMaterial({ color: 0xf7d9a3, emissive: 0x442200, metalness: 0.9 }));
+        scene.add(ringOuter);
+        const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.04, 96, 200), new THREE.MeshStandardMaterial({ color: 0xffe4b5, metalness: 0.7 }));
+        scene.add(innerRing);
+        const particleCount = 3800;
+        const particleGeometry = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount; i++) {
+            const radius = 3.5 + Math.random() * 5.5;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            particlePositions[i*3] = radius * Math.sin(phi) * Math.cos(theta);
+            particlePositions[i*3+1] = radius * Math.sin(phi) * Math.sin(theta) * 0.7;
+            particlePositions[i*3+2] = radius * Math.cos(phi) * 1.2;
+        }
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        const particleMaterial = new THREE.PointsMaterial({ color: 0xe6cf9e, size: 0.05, transparent: true, opacity: 0.5 });
+        const starField = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(starField);
+        const orbGroup = new THREE.Group();
+        for (let i = 0; i < 200; i++) {
+            const size = 0.04 + Math.random() * 0.09;
+            const sphere = new THREE.Mesh(new THREE.SphereGeometry(size, 8, 8), new THREE.MeshStandardMaterial({ color: 0xefcd9b, emissive: 0x553311 }));
+            sphere.userData = { speedX: (Math.random() - 0.5) * 0.004, speedY: (Math.random() - 0.5) * 0.004 };
+            sphere.position.set((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 7, (Math.random() - 0.5) * 9 - 4);
+            orbGroup.add(sphere);
+        }
+        scene.add(orbGroup);
+        const glowRing = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.03, 64, 400), new THREE.MeshStandardMaterial({ color: 0xffdd99, emissive: 0x442200 }));
+        glowRing.rotation.x = Math.PI / 2.2;
+        scene.add(glowRing);
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.007;
+            elegantKnot.rotation.x = time * 0.2;
+            elegantKnot.rotation.y = time * 0.3;
+            ringOuter.rotation.z = time * 0.12;
+            innerRing.rotation.y = time * 0.2;
+            glowRing.rotation.z = time * 0.05;
+            starField.rotation.y = time * 0.02;
+            orbGroup.children.forEach(sp => { sp.position.x += sp.userData.speedX; sp.position.y += sp.userData.speedY; if (Math.abs(sp.position.x) > 6) sp.userData.speedX *= -1; if (Math.abs(sp.position.y) > 5) sp.userData.speedY *= -1; });
+            camera.position.x += (Math.sin(time * 0.15) * 0.12 - camera.position.x) * 0.02;
+            camera.position.y += (Math.cos(time * 0.23) * 0.08 - camera.position.y) * 0.02;
+            camera.lookAt(0, 0.4, 0);
+            renderer.render(scene, camera);
+        }
+        animate();
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    </script>
+    
+    <script>
+        // side drawer logic
+        const menuToggle = document.getElementById('menuToggleBtn');
+        const sideDrawer = document.getElementById('sideDrawer');
+        const drawerOverlay = document.getElementById('drawerOverlay');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+        const drawerLinks = document.querySelectorAll('.drawer-link');
+        function openDrawer() { sideDrawer.classList.add('open'); drawerOverlay.classList.add('active'); document.body.style.overflow = 'hidden'; }
+        function closeDrawer() { sideDrawer.classList.remove('open'); drawerOverlay.classList.remove('active'); document.body.style.overflow = ''; }
+        if(menuToggle) menuToggle.addEventListener('click', openDrawer);
+        if(closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+        drawerOverlay.addEventListener('click', closeDrawer);
+        drawerLinks.forEach(link => link.addEventListener('click', (e) => { closeDrawer(); const targetId = link.getAttribute('href'); if(targetId && targetId !== '#') { const targetElem = document.querySelector(targetId); if(targetElem) { e.preventDefault(); targetElem.scrollIntoView({ behavior: 'smooth' }); } } }));
+        
+        // Carousel implementation
+        const sliderTrack = document.getElementById('sliderTrack');
+        const prevBtn = document.getElementById('prevSlideBtn');
+        const nextBtn = document.getElementById('nextSlideBtn');
+        const dotsContainer = document.getElementById('dotsContainer');
+        let currentIndex = 0;
+        const totalSlides = 4;
+        function createDots() { dotsContainer.innerHTML = ''; for(let i = 0; i < totalSlides; i++) { const dot = document.createElement('div'); dot.classList.add('dot'); if(i === currentIndex) dot.classList.add('active'); dot.addEventListener('click', () => goToSlide(i)); dotsContainer.appendChild(dot); } }
+        function updateDots() { document.querySelectorAll('.dot').forEach((dot, idx) => { if(idx === currentIndex) dot.classList.add('active'); else dot.classList.remove('active'); }); }
+        function goToSlide(index) { currentIndex = Math.min(Math.max(0, index), totalSlides-1); sliderTrack.style.transform = `translateX(-${currentIndex * 100}%)`; updateDots(); }
+        function nextSlide() { goToSlide(currentIndex + 1 < totalSlides ? currentIndex + 1 : 0); }
+        function prevSlide() { goToSlide(currentIndex - 1 >= 0 ? currentIndex - 1 : totalSlides - 1); }
+        if(prevBtn && nextBtn) { prevBtn.addEventListener('click', prevSlide); nextBtn.addEventListener('click', nextSlide); }
+        let touchStart = 0; const wrapper = document.querySelector('.slider-wrapper'); if(wrapper) { wrapper.addEventListener('touchstart', e => touchStart = e.changedTouches[0].screenX); wrapper.addEventListener('touchend', e => { const diff = e.changedTouches[0].screenX - touchStart; if(Math.abs(diff) > 40) diff > 0 ? prevSlide() : nextSlide(); }); }
+        createDots(); goToSlide(0);
+
+        // ========== REPLACED CV DOWNLOAD WITH COPY EMAIL FUNCTIONALITY ==========
+  // Target email: garrisonsglobal@gmail.com
+  const TARGET_EMAIL = 'garrisonsglobal@gmail.com';
+  
+  // Helper to show notification
+  function showCopyNotification(message, type) {
+    const existingNotif = document.querySelector('.form-notification');
+    if (existingNotif) existingNotif.remove();
+    
+    const notif = document.createElement('div');
+    notif.className = `form-notification ${type}`;
+    const icon = type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-triangle"></i>';
+    notif.innerHTML = `${icon} <span>${message}</span>`;
+    document.body.appendChild(notif);
+    
+    setTimeout(() => {
+      notif.classList.add('hide');
+      setTimeout(() => { if(notif.parentNode) notif.remove(); }, 500);
+    }, 3000);
+  }
+  
+  // Core copy email function using modern clipboard API
+  async function copyEmailToClipboard(event, buttonElement) {
+    if (event) event.preventDefault();
+    try {
+      await navigator.clipboard.writeText(TARGET_EMAIL);
+      // Show success toast
+      showCopyNotification(` Copied!`, 'success');
+      // Optional: add a tiny visual feedback on button
+      const originalHTML = buttonElement.innerHTML;
+      buttonElement.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      setTimeout(() => {
+        buttonElement.innerHTML = originalHTML;
+      }, 2000);
+    } catch (err) {
+      console.error('Clipboard failed: ', err);
+      // Fallback for older browsers: use textarea method
+      const textarea = document.createElement('textarea');
+      textarea.value = TARGET_EMAIL;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showCopyNotification(`✅ Copied! (Fallback method)`, 'success');
+      const originalHTML = buttonElement.innerHTML;
+      buttonElement.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      setTimeout(() => {
+        buttonElement.innerHTML = originalHTML;
+      }, 2000);
+    }
+  }
+  
+  // Initialize copy buttons once DOM ready
+  document.addEventListener('DOMContentLoaded', function() {
+    // Main hero copy email button
+    const copyEmailMainBtn = document.getElementById('copyEmailBtn');
+    if (copyEmailMainBtn) {
+      copyEmailMainBtn.addEventListener('click', (e) => copyEmailToClipboard(e, copyEmailMainBtn));
+    }
+    
+    // About section copy email button
+    const copyEmailAboutBtn = document.getElementById('aboutCopyEmailBtn');
+    if (copyEmailAboutBtn) {
+      copyEmailAboutBtn.addEventListener('click', (e) => copyEmailToClipboard(e, copyEmailAboutBtn));
+    }
+    
+    // Remove any old CV download listeners, they are replaced; the old downloadImages function no longer needed.
+    // Ensure any stray download references are gone.//
+  });
+        
+        // contact form
+        // const contactForm = document.getElementById('contactForm');
+        // const feedbackSpan = document.getElementById('formFeedback');
+        // contactForm.addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('userName').value.trim(); const email = document.getElementById('userEmail').value.trim(); const msg = document.getElementById('userMessage').value.trim(); if(name && email && msg) { feedbackSpan.innerHTML = `<i class="fas fa-check-circle"></i> Merci, ${name}. Our atelier will reply with timeless elegance.`; feedbackSpan.style.color = "#d4c3a0"; contactForm.reset(); setTimeout(() => feedbackSpan.innerHTML = '', 4500); } else { feedbackSpan.innerHTML = 
+        // `<i class="fas fa-exclamation-circle"></i> Please complete all fields to continue.`; feedbackSpan.style.color = "#e6b88a"; setTimeout(() 
+        // => { if(feedbackSpan.innerHTML.includes('complete')) feedbackSpan.innerHTML = ''; }, 3000); } });
+
+
+        // ========== 4. ENHANCED DIRECT EMAIL FORM (Using your exact form class/IDs) ==========
+  // ========== 4. ENHANCED DIRECT EMAIL FORM (Using your exact form class/IDs) ==========
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('directEmailForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const messageInput = document.getElementById('message');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Helper to show custom toast notification (replaces missing alert-success)
+    function showNotification(message, type) {
+      // Remove any existing notification
+      const existingNotif = document.querySelector('.form-notification');
+      if (existingNotif) existingNotif.remove();
+      
+      const notif = document.createElement('div');
+      notif.className = `form-notification ${type}`;
+      const icon = type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-triangle"></i>';
+      notif.innerHTML = `${icon} <span>${message}</span>`;
+      document.body.appendChild(notif);
+      
+      setTimeout(() => {
+        notif.classList.add('hide');
+        setTimeout(() => { if(notif.parentNode) notif.remove(); }, 500);
+      }, 4500);
+    }
+    
+    // Function to open Gmail compose with pre-filled fields
+    function openGmailCompose(userName, userEmail, userMessage) {
+      // Recipient email (owner's email)
+      const recipient = 'garrisonsglobal@gmail.com';
+      // Subject line with professional format
+      const subject = `Portfolio Contact: ${userName} via Garrison's site`;
+      // Construct Email Body with clear formatting
+      const body = `Hello Garrison,%0D%0A%0D%0AYou have received a new message from your website contact form.%0D%0A%0D%0A--- Contact Details ---%0D%0AName: ${userName}%0D%0AEmail: ${userEmail}%0D%0A%0D%0AMessage:%0D%0A${userMessage}%0D%0A%0D%0A-- %0D%0ASent via Garrison Portfolio Website`;
+      
+      // Create Gmail compose URL with properly encoded parameters
+      const mailtoUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipient)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      
+      return mailtoUrl;
+    }
+    
+    // Handle form submit - onclick submit, send user details, and take user to email
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Trim values
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const message = messageInput.value.trim();
+      
+      // Validation
+      if (!name || !email || !message) {
+        showNotification('❌ Please fill in all fields (Name, Email, Message).', 'error');
+        return;
+      }
+      
+      // Validate email format (simple regex)
+      const emailPattern = /^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/;
+      if (!emailPattern.test(email)) {
+        showNotification('⚠️ Please enter a valid email address (e.g., name@domain.com).', 'error');
+        return;
+      }
+      
+      // Disable button to avoid double submission during redirect
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Preparing email...';
+      
+      // Generate Gmail compose URL with user details
+      const gmailLink = openGmailCompose(name, email, message);
+      
+      // Show success toast
+      showNotification('✓ Message draft ready! Redirecting to Gmail...', 'success');
+      
+      // Reset form fields
+      form.reset();
+      
+      // Small delay to ensure notification is visible, then redirect to Gmail compose
+      setTimeout(() => {
+        // Open the Gmail compose window in a new tab (better UX)
+        window.open(gmailLink, '_blank');
+        // Re-enable button after redirect trigger
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+        
+        // Optional: additional feedback that it's complete
+        showNotification('✨ Gmail compose opened. Send the email to reach me!', 'success');
+      }, 800);
+    });
+    
+    // Additional smooth scroll for all anchor links with hash (preserving original behavior)
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href');
+        if (targetId && targetId !== "#" && targetId.startsWith('#')) {
+          const targetElem = document.querySelector(targetId);
+          if (targetElem) {
+            e.preventDefault();
+            targetElem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+      });
+      });
+    </script>
+</body>
+</html>
